@@ -234,6 +234,17 @@ git config --global alias.prune-gone '!git fetch --prune && git for-each-ref --f
 
 git config --global alias.list-gone '!git fetch --prune && git for-each-ref --format='"'"'%(refname:short) %(upstream:track)'"'"' refs/heads | awk '"'"'$2=="[gone]" && $1!="main" && $1!="master" && $1!="develop" {print $1}'"'"''
 
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -C
+# <<< grok installer <<<
+# opencode
+export PATH=$PATH:/home/mathieu/.opencode/bin
+
+
+
+
 if [ $USER = "Mathieu.Rousseau" ]; then
   cat << "EOF"
  __    __              ____                                  
