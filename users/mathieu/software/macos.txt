@@ -1,0 +1,11 @@
+# mathieu's macOS additions.
+# Window management (taps first, then packages).
+tap FelixKratz/formulae
+borders
+cask nikitabobko/tap/aerospace
+# theScore-specific
+google-cloud-sdk
+redis
+kubectx
+k9s
+nnn

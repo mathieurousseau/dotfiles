@@ -1,0 +1,20 @@
+# Core software for every Arch box using these dotfiles (validated 2026-12 on mathieu's box).
+# Resolved by install-software.sh: pacman sync DB first, paru (AUR) fallback.
+# paru itself must be bootstrapped manually (AUR-helper chicken-and-egg).
+zsh
+git
+direnv
+neovim
+ripgrep
+fd
+fzf
+jq
+wget
+stow
+tree-sitter
+gnupg
+openssl
+zsh-autosuggestions
+zsh-syntax-highlighting
+zsh-completions  # only source of completions for direnv/flutter/dart/emulator; no .zshrc change needed (site-functions)
+paru

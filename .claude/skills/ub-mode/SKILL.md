@@ -105,6 +105,11 @@ Every time you are asked to make a change follow:
 * The test calls the code the way its user does and checks the result that user would see.
 * If the test would still pass when every function returned nothing, throw it out.
 
+## When to run Crapper, Dryer, and Mutator
+
+* For Elixir changes, skip all three tools and use the project's existing test, coverage, and analysis commands.
+* In mixed-language repositories, run these tools only when the task changes source in a language the tool supports. Pass explicit supported source paths so the run stays scoped to those files.
+
 ## Crapper
 
 * Use the crapper tool

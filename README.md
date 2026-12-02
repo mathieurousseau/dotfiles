@@ -1,75 +1,31 @@
-### Homebres installs
+# Software install
 
-brew install zsh \
-direnv \
-asdf \
-neovim \
-ripgrep lazygit gh font-hack-nerd-font ydiff \
-zsh-completions \
-git \
-gh \
-gnupg \
-gnu-sed \
-hq \
-jq \
-k9s \
-nnn \
-stow \
-wget \
-tree-sitter \
-openssl@1.1 \
-zsh-autosuggestions \
-zsh-syntax-highlighting \
-fzf \
-fd \
-coreutils
+Package lists are layered per user/OS, same overlay idea as the envrc/gitconfig files:
 
+- `users/default/software/<os>.txt` — core software every machine needs
+- `users/<user>/software/<os>.txt` — user-specific additions (e.g. `users/mathieu/software/arch.txt`)
 
-brew tap FelixKratz/formulae
-brew install borders
-brew install --cask nikitabobko/tap/aerospace 
+Install with (idempotent, skips what's already installed; on Arch, sync-DB names go
+through pacman, the rest through paru/AUR; on macOS, `tap `/`cask ` prefixes are handled):
 
+```
+make install-software
+```
 
-# Arch linux (package list not up to date. some to install through paru)
-pacman -S kitty \
-direnv \
-asdf \
-neovim \
-ripgrep lazygit gh font-hack-nerd-font ydiff \
-zsh-completions \
-git \
-gh \
-gnupg \
-gnu-sed \
-hq \
-jq \
-k9s \
-nnn \
-stow \
-wget \
-tree-sitter \
-openssl@1.1 \
-zsh-autosuggestions \
-zsh-syntax-highlighting \
-fzf
- 
+Notes:
+- `paru` must be bootstrapped manually on a fresh Arch box (AUR-helper chicken-and-egg).
+- brew/pacman name map: `gh`→`github-cli`, `asdf`→`asdf-vm`, `font-hack-nerd-font`→`ttf-hack-nerd`.
+  `gnu-sed`/`openssl@1.1` are brew-only (Arch ships GNU sed and openssl 3).
+- Arch lists validated on mathieu's box 2026-12: dropped `k9s`, `nnn`, `hq` (not installed here)
+  and `ydiff` (lives in `~/dev/bin`, not a package here). `zsh-completions` kept: it is the only
+  provider of completions for `direnv`, `flutter`, `dart`, `emulator` (core tools self-complete).
+
 # power level 10k
 
 git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
 
-# theScore specific
-
-brew install google-cloud-sdk redis kubectx
-
 # oh my zsh plugins
 git clone https://github.com/Aloxaf/fzf-tab ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/fzf-tab
-
-# Enable ctrl+cmd+click window
-
-`defaults write -g NSWindowShouldDragOnGesture -bool true`
-
-## disabling it:
-`defaults delete -g NSWindowShouldDragOnGesture`
 
 # Bluetooth Logitech + Headset issue:
 
@@ -78,13 +34,7 @@ git clone https://github.com/Aloxaf/fzf-tab ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/p
 ## disabling it:
 `sudo defaults delete /Library/Preferences/com.apple.airport.bt.plist bluetoothCoexMgmt`
 
-# nvim html language server
-`npm i -g vscode-langservers-extracted`
+# ARCH LINUX — Asus laptop only
 
-
-
-# ARCH LINUX
-
-## XORG
+## XORG touchpad config (specific to the Asus laptop, not this box)
 /etc/X11/xorg.conf.d/30-touchpad.conf
-

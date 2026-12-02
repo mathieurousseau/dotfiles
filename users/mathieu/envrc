@@ -1,0 +1,2 @@
+# mathieu's overrides — loaded on every machine where you are mathieu, after users/default/envrc.
+# Secrets go in private/users/mathieu/envrc (start from users/envrc_template).

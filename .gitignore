@@ -1,2 +1,20 @@
+# scratchpads
 scratchpad-left.md
 scratchpad-right.md
+
+# runtime junk & logs
+nohup.out
+*.log
+.nvimlog
+
+# tool-generated backups
+.tmux.conf.backup-*
+*.bak
+*.bak-*
+
+# local/private state — never version
+private/
+.envrc_arch_secrets
+.venv/
+*.sqlite
+*.sqlite.*

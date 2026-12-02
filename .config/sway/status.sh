@@ -4,6 +4,11 @@ gpu_path=/sys/bus/pci/devices/0000:03:00.0/gpu_busy_percent
 divider=',{"full_text":"|"}'
 ollama_status=
 ollama_ticks=0
+ai_q=0
+ai_d=0
+ai_w=0
+ai_ticks=0
+ai_spin=0
 
 cpu_sample() {
     read -r label user nice system idle iowait irq softirq steal rest < /proc/stat
@@ -68,6 +73,31 @@ disk_write_block() {
     printf '{"full_text":"%s W 󰋊 "}' "$disk_rate"
 }
 
+# One bar block per metric so RAM and swap can color independently.
+free_memory_block() {
+    LC_ALL=C awk '
+        $1 == "MemTotal:" { total = $2 }
+        $1 == "MemAvailable:" { avail = $2 }
+        $1 == "SwapTotal:" { s_total = $2 }
+        $1 == "SwapFree:" { s_free = $2 }
+        # Colors on percent remaining.
+        function color(left, red, orange) {
+            if (left < red) return "#f38ba8"
+            return left < orange ? "#f9e2af" : "#a6e3a1"
+        }
+        END {
+            if (total == "") { exit }
+            # mdi-memory U+F035B. Built from hex bytes: awk \x escapes swallow following digits.
+            icon = sprintf("%c%c%c%c", strtonum("0xf3"), strtonum("0xb0"), strtonum("0x8d"), strtonum("0x9b"))
+            printf "{\"full_text\":\"Free %s R:%.1fGB\",\"color\":\"%s\"},",
+                icon, avail / 1048576, color(100 * avail / total, 5, 10)
+            # Thresholds are percent left: red < 30, orange < 50.
+            swap_color = s_total > 0 ? color(100 * s_free / s_total, 30, 50) : "#a6e3a1"
+            printf "{\"full_text\":\"S:%.1fGB\",\"color\":\"%s\"}", (s_free + 0) / 1048576, swap_color
+        }
+    ' /proc/meminfo
+}
+
 meter() {
     percent=$1
     filled=$(((percent * 4 + 50) / 100))
@@ -116,6 +146,49 @@ ollama_blocks() {
     '
 }
 
+ai_sample() {
+    ai_bin=$(command -v ai-tui 2>/dev/null || printf '%s/.local/bin/ai-tui' "$HOME")
+    [ -x "$ai_bin" ] || { ai_q=0; ai_d=0; ai_w=0; return; }
+    ai_counts=$(timeout 1s "$ai_bin" list --json 2>/dev/null | LC_ALL=C awk '
+        /"state": "needs_input"/ { q++ }
+        /"state": "done_unseen"/ { d++ }
+        /"state": "working"/ { w++ }
+        END { printf "%d %d %d\n", q + 0, d + 0, w + 0 }
+    ') || ai_counts='0 0 0'
+    read -r ai_q ai_d ai_w <<EOF
+$ai_counts
+EOF
+}
+
+ai_blocks() {
+    LC_ALL=C awk -v q="$ai_q" -v d="$ai_d" -v w="$ai_w" -v spin="$ai_spin" '
+        BEGIN {
+            # mdi-robot U+F06A9, mdi-message-question U+F173A.
+            icon = sprintf("%c%c%c%c", strtonum("0xf3"), strtonum("0xb0"), strtonum("0x9a"), strtonum("0xa9"))
+            q_icon = sprintf("%c%c%c%c", strtonum("0xf3"), strtonum("0xb1"), strtonum("0x9c"), strtonum("0xba"))
+            # Trailing space keeps room for the wide mdi glyphs.
+            printf ",{\"full_text\":\"%s \",\"separator\":false,\"separator_block_width\":4}", icon
+            if (q > 0) {
+                printf ",{\"full_text\":\" %d%s  \",\"color\":\"#11111b\",\"background\":\"#ff9e00\",\"separator\":false,\"separator_block_width\":6}", q, q_icon
+            } else {
+                printf ",{\"full_text\":\" -%s  \",\"color\":\"#6c7086\",\"separator\":false,\"separator_block_width\":6}", q_icon
+            }
+            if (d > 0) {
+                printf ",{\"full_text\":\" %d✓ \",\"color\":\"#11111b\",\"background\":\"#a6e3a1\",\"separator\":false,\"separator_block_width\":6}", d
+            } else {
+                printf ",{\"full_text\":\" -✓ \",\"color\":\"#6c7086\",\"separator\":false,\"separator_block_width\":6}"
+            }
+            if (w > 0) {
+                split("▰▱▱ ▱▰▱ ▱▱▰", frames, " ")
+                ch = frames[(spin % 3) + 1]
+                printf ",{\"full_text\":\" %d%s \",\"color\":\"#89b4fa\"}", w, ch
+            } else {
+                printf ",{\"full_text\":\" -▱▱▱ \",\"color\":\"#6c7086\"}"
+            }
+        }
+    '
+}
+
 printf '{"version":1}\n[\n[]\n'
 cpu_sample
 disk_sample
@@ -139,6 +212,12 @@ while sleep 1; do
     fi
     ollama_ticks=$(((ollama_ticks + 1) % 5))
 
+    if [ "$ai_ticks" -eq 0 ]; then
+        ai_sample
+    fi
+    ai_ticks=$(((ai_ticks + 1) % 2))
+    ai_spin=$(((ai_spin + 1) % 3))
+
     printf ',['
     disk_write_block
     printf '%s,' "$divider"
@@ -149,9 +228,12 @@ while sleep 1; do
     else
         printf '{"full_text":"GPU N/A","min_width":"GPU ▰▰▰▰ 100%%","align":"left"}'
     fi
+    printf '%s,' "$divider"
+    free_memory_block
 
     if [ -n "$ollama_status" ]; then
         printf '%s%s' "$divider" "$ollama_status"
     fi
+    printf '%s%s' "$divider" "$(ai_blocks)"
     printf '%s,{"full_text":"%s"}]\n' "$divider" "$(date '+%F %T')"
 done

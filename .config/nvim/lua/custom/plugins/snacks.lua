@@ -80,6 +80,9 @@ return {
     { "<leader>sb", function() Snacks.picker.lines() end,                                   desc = "Buffer Lines" },
     { "<leader>sB", function() Snacks.picker.grep_buffers() end,                            desc = "Grep Open Buffers" },
     { "<leader>sw", function() Snacks.picker.grep_word() end,                               desc = "Visual selection or word",   mode = { "n", "x" } },
+    -- private/ is gitignored, so give it its own scoped pickers (ignored = rg --no-ignore)
+    { "<leader>sv", function() Snacks.picker.files({ dir = vim.fn.expand("~/.dotfiles/private"), ignored = true }) end,  desc = "Find Private Files" },
+    { "<leader>sV", function() Snacks.picker.grep({ dir = vim.fn.expand("~/.dotfiles/private"), ignored = true }) end,   desc = "Grep Private Files" },
     -- search
     { '<leader>s"', function() Snacks.picker.registers() end,                               desc = "Registers" },
     { '<leader>s/', function() Snacks.picker.search_history() end,                          desc = "Search History" },

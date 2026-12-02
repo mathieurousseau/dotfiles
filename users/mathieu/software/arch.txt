@@ -1,0 +1,7 @@
+# mathieu's Arch additions, validated against this box.
+# Dropped (not installed here): k9s, nnn, hq, ydiff (lives in ~/dev/bin).
+kitty
+lazygit
+github-cli  # brew name: gh
+asdf-vm     # brew name: asdf (AUR)
+ttf-hack-nerd  # brew name: font-hack-nerd-font

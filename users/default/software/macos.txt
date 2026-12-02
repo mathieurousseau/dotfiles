@@ -1,0 +1,23 @@
+# Core CLI software for macOS (brew names). Not validated from this box; keep tidy when used.
+zsh
+git
+gh
+direnv
+asdf
+neovim
+ripgrep
+fd
+fzf
+jq
+wget
+stow
+tree-sitter
+gnupg
+gnu-sed   # macOS ships BSD sed
+coreutils # macOS ships BSD coreutils
+openssl@3
+font-hack-nerd-font
+ydiff
+zsh-completions
+zsh-autosuggestions
+zsh-syntax-highlighting

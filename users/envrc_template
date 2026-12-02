@@ -1,0 +1,7 @@
+# Template for private/users/<username>/envrc - copy it there and fill in the values.
+# Maintained by: make update-envrc-template (keys gathered from private/users/*/envrc)
+export ANYWARE_BUGSNAG_KEY=
+export ANYWARE_HONEYCOMB_API_KEY=
+export ANYWARE_POSTMARK_API_KEY=
+export ANYWARE_SLACK_TOKEN=
+export USDA_FDC_API_KEY=

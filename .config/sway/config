@@ -220,9 +220,6 @@ for_window [shell="xwayland"] title_format "[XWayland] %title"
 
     # Swap focus between the tiling area and the floating area
     # bindsym $mod+space focus mode_toggle
-
-    # Move focus to the parent container
-    bindsym $mod+a focus parent
 #
 # Scratchpad:
 #
